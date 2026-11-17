@@ -85,8 +85,25 @@ AFTER UPDATE
 AS BEGIN
    SET NOCOUNT ON;
 
-   IF EXIST (
-      SELECT inv.Stock FROM dbo.Inventory inv
-      WHERE inv.Stock < 0
+   IF EXISTS (
+      SELECT 1 FROM inserted WHERE Stock < 0
    )
-END
+   BEGIN
+      ROLLBACK TRANSACTION;
+      THROW 50001, 'Unable to complete transcation, Stock value cannot be below 0', 1;
+   END;
+END;
+GO
+
+-- Normalization from a table, practical things.
+
+CREATE TRIGGER dbo.trg_NormalizeData ON dbo.Products
+AFTER UPDATE
+AS BEGIN
+   SET NOCOUNT ON;
+
+   INSERT INTO dbo.StockAudit (ProductID, OldStock, NewStock)
+   SELECT del.ProductID, del.Stock, ins.Stock FROM deleted AS del INNER JOIN inserted AS ins ON del.ProductID = ins.ProductID
+   WHERE del.Stock <> ins.Stock
+END;
+GO
