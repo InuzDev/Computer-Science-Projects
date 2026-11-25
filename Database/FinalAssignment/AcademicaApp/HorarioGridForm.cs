@@ -44,6 +44,11 @@ public class HorarioGridForm : Form
       Controls.Add(lblCarrera);
       Controls.Add(lblPeriodo);
       Controls.Add(grid);
+      grid.Anchor = AnchorStyles.Top
+                  | AnchorStyles.Bottom
+                  | AnchorStyles.Left
+                  | AnchorStyles.Right;
+
 
       Load += (_, _) =>
       {

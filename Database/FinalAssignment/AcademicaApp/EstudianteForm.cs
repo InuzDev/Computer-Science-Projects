@@ -35,6 +35,9 @@ public class EstudianteForm : Form
       ClientSize = new Size(700, 540);
 
       Controls.Add(grid);
+      grid.Anchor = AnchorStyles.Top
+                  | AnchorStyles.Left
+                  | AnchorStyles.Right;
       AddRow("Id estudiante", txtId, 260);
       AddRow("Nombre", txtNombre, 290);
       AddRow("Apellido", txtApellido, 320);

@@ -61,6 +61,9 @@ public class InformeForm : Form
       Controls.Add(lblEstudiante);
       Controls.Add(lblCarrera);
       Controls.Add(grid);
+      grid.Anchor = AnchorStyles.Top
+                  | AnchorStyles.Left
+                  | AnchorStyles.Right;
       Controls.Add(lblTotales);
 
       Load += (_, _) =>

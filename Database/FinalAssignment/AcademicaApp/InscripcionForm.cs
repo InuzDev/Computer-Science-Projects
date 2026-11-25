@@ -13,6 +13,7 @@ public class InscripcionForm : Form
    private readonly Label lblTotales = new() { Left = 590, Top = 328, Width = 460, Height = 24 };
    private readonly Label lblCondensado = new() { Left = 20, Top = 388, Width = 1030, Height = 22 };
 
+
    private DataGridView activo;     // the grid whose selected group is shown in the schedule detail
    private bool cargando = true;
 
@@ -53,12 +54,20 @@ public class InscripcionForm : Form
       cboEstudiante.SetBounds(105, 14, 380, 28);
       Controls.Add(cboEstudiante);
       Controls.Add(new Label { Text = "Periodo", Left = 510, Top = 18, Width = 60 });
-      cboPeriodo.SetBounds(575, 14, 200, 28);
+      cboPeriodo.SetBounds(575, 14, 320, 28);
+      cboPeriodo.DropDownWidth = 350;
       Controls.Add(cboPeriodo);
 
       Controls.Add(new Label { Text = "Grupos disponibles", Left = 20, Top = 50, Width = 300 });
       Controls.Add(gridDisp);
-      Controls.Add(new Label { Text = "Grupos inscritos", Left = 590, Top = 50, Width = 300 });
+      var lblInscritos = new Label
+      {
+         Text = "Grupos inscritos",
+         Left = 590,
+         Top = 50,
+         Width = 300
+      };
+      Controls.Add(lblInscritos);
       Controls.Add(gridIns);
       Controls.Add(lblTotales);
 
@@ -68,6 +77,43 @@ public class InscripcionForm : Form
       btnQuitar.Click += (_, _) => Quitar();
       Controls.Add(btnIns);
       Controls.Add(btnQuitar);
+
+      void AjustarLayout()
+      {
+         int margen = 20;
+         int espacioCentral = 110;
+
+         int anchoDisponible =
+             ClientSize.Width - (margen * 2) - espacioCentral;
+
+         int anchoIzquierdo = Math.Max(400,
+             (int)(anchoDisponible * 0.53));
+
+         int anchoDerecho = Math.Max(350,
+             anchoDisponible - anchoIzquierdo);
+
+         int posicionDerecha =
+             margen + anchoIzquierdo + espacioCentral;
+
+         lblInscritos.Left = posicionDerecha;
+
+         gridDisp.Width = anchoIzquierdo;
+
+         gridIns.Left = posicionDerecha;
+         gridIns.Width = anchoDerecho;
+
+         btnIns.Left = gridDisp.Right + 10;
+         btnQuitar.Left = gridDisp.Right + 10;
+
+         lblTotales.Left = posicionDerecha;
+         lblTotales.Width = anchoDerecho;
+
+         gridHorario.Width = ClientSize.Width - margen * 2;
+         lblCondensado.Width = gridHorario.Width;
+      }
+
+      Resize += (_, _) => AjustarLayout();
+      AjustarLayout();
 
       Controls.Add(new Label { Text = "Horario del grupo seleccionado", Left = 20, Top = 365, Width = 300 });
       lblCondensado.Font = new Font(Font, FontStyle.Bold);
@@ -96,19 +142,37 @@ public class InscripcionForm : Form
       };
    }
 
-   private static DataGridView NuevoGrid(int left, int top, int width, int height) => new()
-   {
-      Left = left,
-      Top = top,
-      Width = width,
-      Height = height,
-      ReadOnly = true,
-      AllowUserToAddRows = false,
-      MultiSelect = false,
-      RowHeadersVisible = false,
-      SelectionMode = DataGridViewSelectionMode.FullRowSelect,
-      AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill
-   };
+   private static DataGridView NuevoGrid(
+       int left, int top, int width, int height) => new()
+       {
+          Left = left,
+          Top = top,
+          Width = width,
+          Height = height,
+
+          ReadOnly = true,
+          AllowUserToAddRows = false,
+          MultiSelect = false,
+          RowHeadersVisible = false,
+
+          SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+
+          AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+          AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells,
+
+          DefaultCellStyle = new DataGridViewCellStyle
+          {
+             WrapMode = DataGridViewTriState.True
+          },
+
+          ColumnHeadersHeightSizeMode =
+           DataGridViewColumnHeadersHeightSizeMode.AutoSize,
+
+          BackgroundColor = Color.White,
+          ScrollBars = ScrollBars.Both,
+          AllowUserToResizeColumns = true,
+          ShowCellToolTips = true
+       };
 
    private void LlenarCombo(ComboBox cbo, string sql)
    {
@@ -171,11 +235,27 @@ public class InscripcionForm : Form
 
       foreach (var g in new[] { gridDisp, gridIns })
       {
-         g.Columns["Nombre"]!.FillWeight = 220;
+         g.Columns["Asignatura"]!.MinimumWidth = 80;
          g.Columns["Asignatura"]!.FillWeight = 90;
-         g.Columns["Grupo"]!.FillWeight = 60;
-         g.Columns["Creditos"]!.FillWeight = 70;
-         g.Columns["Horario"]!.FillWeight = 110;
+
+         g.Columns["Nombre"]!.MinimumWidth = 100;
+         g.Columns["Nombre"]!.FillWeight = 250;
+
+         g.Columns["Grupo"]!.MinimumWidth = 50;
+         g.Columns["Grupo"]!.FillWeight = 55;
+
+         g.Columns["Creditos"]!.HeaderText = "CR";
+         g.Columns["Creditos"]!.MinimumWidth = 35;
+         g.Columns["Creditos"]!.FillWeight = 35;
+
+         g.Columns["Horario"]!.MinimumWidth = 85;
+         g.Columns["Horario"]!.FillWeight = 120;
+
+         if (g.Columns.Contains("Cupos"))
+         {
+            g.Columns["Cupos"]!.MinimumWidth = 50;
+            g.Columns["Cupos"]!.FillWeight = 50;
+         }
       }
       MostrarHorario();
    }
@@ -307,30 +387,79 @@ public class InscripcionForm : Form
       Refrescar();
    }
 
+
    private void Quitar()
    {
       var ctx = Contexto();
-      if (ctx == null) { MessageBox.Show("Seleccione un estudiante y un periodo."); return; }
-      if (gridIns.SelectedRows.Count == 0) { MessageBox.Show("Seleccione un grupo inscrito."); return; }
+
+      if (ctx == null)
+      {
+         MessageBox.Show("Seleccione un estudiante y un período.");
+         return;
+      }
+
+      if (gridIns.SelectedRows.Count == 0)
+      {
+         MessageBox.Show("Seleccione un grupo inscrito.");
+         return;
+      }
 
       var r = gridIns.SelectedRows[0];
+
       string asi = (string)r.Cells["Asignatura"].Value;
       string num = (string)r.Cells["Grupo"].Value;
 
-      if (MessageBox.Show($"Quitar {asi} grupo {num}?", "Confirmar",
-              MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+      if (MessageBox.Show(
+          $"¿Quitar {asi} grupo {num}?",
+          "Confirmar",
+          MessageBoxButtons.YesNo) != DialogResult.Yes)
+         return;
 
       try
       {
          using var conn = Db.Open();
+         using var tx = conn.BeginTransaction();
+
+         // 1. Remove the selected group
          using var cmd = new SqlCommand(
-             "DELETE FROM grupoinscrito " +
-             "WHERE CodigoPeriodo=@per AND IdEstudiante=@est AND CodigoAsign=@asi AND NumGrupo=@num", conn);
-         cmd.Parameters.Add("@per", SqlDbType.Char, 10).Value = ctx.Value.per;
-         cmd.Parameters.Add("@est", SqlDbType.Char, 8).Value = ctx.Value.est;
-         cmd.Parameters.Add("@asi", SqlDbType.Char, 8).Value = asi;
-         cmd.Parameters.Add("@num", SqlDbType.Char, 4).Value = num;
+             @"DELETE FROM dbo.grupoinscrito
+                 WHERE CodigoPeriodo = @per
+                   AND IdEstudiante = @est
+                   AND CodigoAsign = @asi
+                   AND NumGrupo = @num", conn, tx);
+
+         cmd.Parameters.Add("@per", SqlDbType.Char, 10)
+             .Value = ctx.Value.per;
+
+         cmd.Parameters.Add("@est", SqlDbType.Char, 8)
+             .Value = ctx.Value.est;
+
+         cmd.Parameters.Add("@asi", SqlDbType.Char, 8)
+             .Value = asi;
+
+         cmd.Parameters.Add("@num", SqlDbType.Char, 4)
+             .Value = num;
+
          cmd.ExecuteNonQuery();
+         using var cleanup = new SqlCommand(
+             @"DELETE FROM dbo.inscripcion
+                 WHERE CodigoPeriodo = @per
+                   AND IdEstudiante = @est
+                   AND NOT EXISTS (
+                       SELECT 1
+                       FROM dbo.grupoinscrito
+                       WHERE CodigoPeriodo = @per
+                         AND IdEstudiante = @est
+                   )", conn, tx);
+
+         cleanup.Parameters.Add("@per", SqlDbType.Char, 10)
+             .Value = ctx.Value.per;
+
+         cleanup.Parameters.Add("@est", SqlDbType.Char, 8)
+             .Value = ctx.Value.est;
+
+         cleanup.ExecuteNonQuery();
+         tx.Commit();
       }
       catch (Exception ex)
       {

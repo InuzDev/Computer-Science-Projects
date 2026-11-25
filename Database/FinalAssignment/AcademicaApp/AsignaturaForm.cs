@@ -33,6 +33,9 @@ public class AsignaturaForm : Form
       ClientSize = new Size(680, 420);
 
       Controls.Add(grid);
+      grid.Anchor = AnchorStyles.Top
+                  | AnchorStyles.Left
+                  | AnchorStyles.Right;
       AddRow("Codigo", txtCodigo, 260);
       AddRow("Nombre", txtNombre, 290);
       AddRow("Creditos", numCreditos, 320);
