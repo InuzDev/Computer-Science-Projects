@@ -75,7 +75,6 @@ public class MainForm : Form
       form.FormBorderStyle = FormBorderStyle.None;
       form.Dock = DockStyle.Fill;
 
-      // Apply consistent table styling.
       UiTheme.Apply(form);
 
       pnlContenido.Controls.Add(form);

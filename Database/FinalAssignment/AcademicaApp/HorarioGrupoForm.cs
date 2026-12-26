@@ -22,7 +22,6 @@ public class HorarioGrupoForm : Form
       Value = DateTime.Today.AddHours(10)
    };
 
-   // Key of the selected group
    private string? periodo, asign, numGrupo;
 
    public HorarioGrupoForm()
@@ -94,7 +93,7 @@ public class HorarioGrupoForm : Form
 
    private void CargarGrupos()
    {
-      string? p = periodo, a = asign, n = numGrupo;   // to restore the selection afterwards
+      string? p = periodo, a = asign, n = numGrupo;
       try
       {
          using var conn = Db.Open();
@@ -114,7 +113,6 @@ public class HorarioGrupoForm : Form
          return;
       }
 
-      // Re-select the group that was selected before reloading
       foreach (DataGridViewRow r in gridGrupos.Rows)
       {
          if ((string?)r.Cells["Periodo"].Value == p &&
@@ -189,7 +187,6 @@ public class HorarioGrupoForm : Form
       {
          using var conn = Db.Open();
 
-         // Do not allow overlapping blocks on the same day for this group
          using (var chk = new SqlCommand(
              "SELECT COUNT(*) FROM horariogrupo " +
              "WHERE CodigoPeriodo=@per AND CodigoAsign=@asi AND NumGrupo=@num " +
@@ -226,7 +223,7 @@ public class HorarioGrupoForm : Form
          return;
       }
 
-      CargarGrupos();   // reloads the groups so the new condensed Horario is visible
+      CargarGrupos();
    }
 
    private void Eliminar()

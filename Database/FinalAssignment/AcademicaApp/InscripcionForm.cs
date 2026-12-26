@@ -14,7 +14,7 @@ public class InscripcionForm : Form
    private readonly Label lblCondensado = new() { Left = 20, Top = 388, Width = 1030, Height = 22 };
 
 
-   private DataGridView activo;     // the grid whose selected group is shown in the schedule detail
+   private DataGridView activo;
    private bool cargando = true;
 
    private const string SqlDisponibles =
@@ -136,7 +136,7 @@ public class InscripcionForm : Form
          LlenarCombo(cboPeriodo,
                "SELECT RTRIM(CodigoPeriodo) AS Id, " +
                "       RTRIM(CodigoPeriodo) + ISNULL(' - ' + descripcion, '') AS Texto " +
-               "FROM periodo ORDER BY CodigoPeriodo DESC");   // latest period first = default
+               "FROM periodo ORDER BY CodigoPeriodo DESC");
          cargando = false;
          Refrescar();
       };
@@ -313,7 +313,7 @@ public class InscripcionForm : Form
       try
       {
          using var conn = Db.Open();
-         using var tx = conn.BeginTransaction();   // disposed without Commit = rollback
+         using var tx = conn.BeginTransaction();
 
          SqlCommand Cmd(string sql)
          {
@@ -325,7 +325,6 @@ public class InscripcionForm : Form
             return c;
          }
 
-         // 1. Seats left (row locked so two users can't take the last seat)
          using (var cupo = Cmd(
              "SELECT g.CupoGrupo, " +
              "       (SELECT COUNT(*) FROM grupoinscrito x WHERE x.CodigoPeriodo = g.CodigoPeriodo " +
@@ -342,7 +341,6 @@ public class InscripcionForm : Form
             }
          }
 
-         // 2. Schedule conflict with groups the student already has in this period
          using (var chk = Cmd(
              "SELECT COUNT(*) FROM horariogrupo n " +
              "JOIN grupoinscrito gi ON gi.CodigoPeriodo = @per AND gi.IdEstudiante = @est " +
@@ -358,14 +356,12 @@ public class InscripcionForm : Form
             }
          }
 
-         // 3. Create the student's enrollment for the period if it doesn't exist yet
          using (var insc = Cmd(
              "IF NOT EXISTS (SELECT 1 FROM inscripcion WHERE CodigoPeriodo=@per AND IdEstudiante=@est) " +
              "INSERT INTO inscripcion (CodigoPeriodo, IdEstudiante, FechaInscripcion) " +
              "VALUES (@per, @est, CAST(GETDATE() AS date))"))
             insc.ExecuteNonQuery();
 
-         // 4. Enroll the group
          using (var ins = Cmd(
              "INSERT INTO grupoinscrito (CodigoPeriodo, IdEstudiante, CodigoAsign, NumGrupo) " +
              "VALUES (@per, @est, @asi, @num)"))

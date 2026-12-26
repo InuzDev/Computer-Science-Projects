@@ -13,7 +13,6 @@ public static class UiTheme
       grid.EnableHeadersVisualStyles = false;
       grid.RowHeadersVisible = false;
 
-      // Column headers
       grid.ColumnHeadersDefaultCellStyle.BackColor =
           Color.FromArgb(23, 38, 59);
 
@@ -26,7 +25,6 @@ public static class UiTheme
       grid.ColumnHeadersHeightSizeMode =
           DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 
-      // Cells
       grid.DefaultCellStyle.BackColor = Color.White;
       grid.DefaultCellStyle.ForeColor = Color.FromArgb(30, 41, 59);
 
@@ -40,11 +38,9 @@ public static class UiTheme
 
       grid.DefaultCellStyle.Padding = new Padding(4);
 
-      // Alternating rows
       grid.AlternatingRowsDefaultCellStyle.BackColor =
           Color.FromArgb(243, 246, 250);
 
-      // Sizing
       grid.AutoSizeColumnsMode =
           DataGridViewAutoSizeColumnsMode.Fill;
 
